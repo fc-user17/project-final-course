@@ -54,7 +54,7 @@ public class DataSeeder implements CommandLineRunner {
     public void run(String... args) {
         log.info("========== Iniciando seeder de datos base ==========");
         seedRoles();
-        seedAdminUser();
+        seedUsuarios();
         seedTrabajadores();
         seedEquipos();
         seedTiposMantenimiento();
@@ -88,40 +88,40 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     // =========================================================================
-    // 2. USUARIO ADMIN
+    // 2. USUARIOS BASE (ADMIN, TECNICO, RRHH, FINANZAS)
     // =========================================================================
 
-    private void seedAdminUser() {
-        String adminEmail = "admin@empresa.pe";
-        if (!usuarioRepository.existsByEmail(adminEmail)) {
-            Rol rolAdmin = rolRepository.findByNombreRol(NombreRol.ADMIN)
-                    .orElseThrow(() -> new RuntimeException("Rol ADMIN no encontrado"));
+    private void seedUsuarios() {
+        record UsuarioSeed(String email, String password, NombreRol rol) {}
 
-            Usuario admin = Usuario.builder()
-                    .email(adminEmail)
-                    .passwordHash(passwordEncoder.encode("Admin123!"))
-                    .rol(rolAdmin)
-                    .activo(true)
-                    .build();
+        List<UsuarioSeed> usuarios = List.of(
+                new UsuarioSeed("admin@empresa.pe", "Admin123!", NombreRol.ADMIN),
+                new UsuarioSeed("tecnico@empresa.pe", "Tecnico123!", NombreRol.TECNICO),
+                new UsuarioSeed("rrhh@empresa.pe", "RRHH123!", NombreRol.RRHH),
+                new UsuarioSeed("finanzas@empresa.pe", "Finanzas123!", NombreRol.FINANZAS)
+        );
 
-            usuarioRepository.save(admin);
-            log.info("  [USUARIO] Admin creado: {}", adminEmail);
-        }
+        for (UsuarioSeed u : usuarios) {
+            usuarioRepository.findByEmail(u.email()).ifPresentOrElse(existente -> {
+                if (u.rol() == NombreRol.RRHH && passwordEncoder.matches("Rrhh123!", existente.getPasswordHash())) {
+                    existente.setPasswordHash(passwordEncoder.encode(u.password()));
+                    usuarioRepository.save(existente);
+                    log.info("  [USUARIO] {} contraseña actualizada: {}", u.rol(), u.email());
+                }
+            }, () -> {
+                Rol rol = rolRepository.findByNombreRol(u.rol())
+                        .orElseThrow(() -> new RuntimeException("Rol " + u.rol() + " no encontrado"));
 
-        String tecnicoEmail = "tecnico@empresa.pe";
-        if (!usuarioRepository.existsByEmail(tecnicoEmail)) {
-            Rol rolTecnico = rolRepository.findByNombreRol(NombreRol.TECNICO)
-                    .orElseThrow(() -> new RuntimeException("Rol TECNICO no encontrado"));
+                Usuario usuario = Usuario.builder()
+                        .email(u.email())
+                        .passwordHash(passwordEncoder.encode(u.password()))
+                        .rol(rol)
+                        .activo(true)
+                        .build();
 
-            Usuario tecnico = Usuario.builder()
-                    .email(tecnicoEmail)
-                    .passwordHash(passwordEncoder.encode("Tecnico123!"))
-                    .rol(rolTecnico)
-                    .activo(true)
-                    .build();
-
-            usuarioRepository.save(tecnico);
-            log.info("  [USUARIO] Tecnico creado: {}", tecnicoEmail);
+                usuarioRepository.save(usuario);
+                log.info("  [USUARIO] {} creado: {}", u.rol(), u.email());
+            });
         }
     }
 

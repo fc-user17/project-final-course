@@ -132,7 +132,7 @@ public class SolicitudController {
     // =========================================
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RRHH')")
     public ResponseEntity<List<SolicitudRespuesta>> listarTodas() {
 
         List<SolicitudRespuesta> solicitudes =
@@ -146,7 +146,7 @@ public class SolicitudController {
     // =========================================
 
     @PutMapping("/{id}/aprobar")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RRHH')")
     public ResponseEntity<?> aprobar(
             @PathVariable Long id,
             @RequestBody(required = false) Map<String, String> datos) {
@@ -179,7 +179,7 @@ public class SolicitudController {
     // =========================================
 
     @PutMapping("/{id}/rechazar")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RRHH')")
     public ResponseEntity<?> rechazar(
             @PathVariable Long id,
             @RequestBody(required = false) Map<String, String> datos) {
