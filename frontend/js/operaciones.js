@@ -404,7 +404,9 @@ const btnRefrescarOts = document.getElementById('btnRefrescarOts');
 if (btnToggleFormOt) {
     btnToggleFormOt.addEventListener('click', () => {
         resetearFormOt();
-        contenedorFormOt.style.display = contenedorFormOt.style.display === 'none' ? 'block' : 'none';
+        const abrir = contenedorFormOt.style.display === 'none';
+        contenedorFormOt.style.display = abrir ? 'block' : 'none';
+        if (abrir) prepararAsignacionesFormOt();
     });
 }
 
@@ -426,6 +428,147 @@ function resetearFormOt() {
         fechaInput.min = hoy;
         fechaInput.value = hoy;
     }
+}
+
+// -----------------------------------------------------------------------------
+// Técnico y recursos desde el formulario de registro / edición de OT
+// -----------------------------------------------------------------------------
+let herramientasListaCache = [];
+let recursosFormListos = false;
+let cargaRecursosFormVersion = 0;
+let otEnEdicion = null;
+let recursosOriginalesForm = { equipoIds: [], herramientaIds: [] };
+
+function claveIds(ids) {
+    return ids.map(String).sort().join(',');
+}
+
+async function prepararAsignacionesFormOt(ot = null) {
+    otEnEdicion = ot;
+    recursosFormListos = false;
+    recursosOriginalesForm = { equipoIds: [], herramientaIds: [] };
+    const version = ++cargaRecursosFormVersion;
+
+    const selectTecnico = document.getElementById('otTecnico');
+    if (selectTecnico) cargarTecnicosEnSelect(selectTecnico, ot ? ot.tecnicoId : null);
+
+    ['otOpcionesEquipos', 'otOpcionesHerramientas'].forEach(idEl => {
+        document.getElementById(idEl).textContent = 'Cargando catálogo...';
+    });
+    ['otSelectorEquipos', 'otSelectorHerramientas'].forEach(idEl => {
+        document.getElementById(idEl).open = false;
+    });
+    document.getElementById('otResumenEquipos').textContent = 'Seleccionar equipos';
+    document.getElementById('otResumenHerramientas').textContent = 'Seleccionar herramientas';
+
+    try {
+        const consultar = async url => {
+            const respuesta = await fetchOperaciones(url);
+            if (!respuesta.ok) throw new Error('No se pudo cargar el catálogo de recursos.');
+            return respuesta.json();
+        };
+        const [equipos, herramientas, recursos] = await Promise.all([
+            equiposListaCache.length ? equiposListaCache : consultar(ENDPOINTS.equiposApi),
+            herramientasListaCache.length ? herramientasListaCache : consultar(ENDPOINTS.herramientas),
+            ot ? consultar(`${ENDPOINTS.ordenes}/${ot.id}/recursos`) : []
+        ]);
+        if (version !== cargaRecursosFormVersion) return;
+
+        equiposListaCache = equipos;
+        herramientasListaCache = herramientas;
+        const equipoIds = recursos.filter(r => r.equipoId).map(r => r.equipoId);
+        const herramientaIds = recursos.filter(r => r.herramientaId).map(r => r.herramientaId);
+        recursosOriginalesForm = { equipoIds, herramientaIds };
+
+        poblarRecursos('otOpcionesEquipos', 'otResumenEquipos', equipos, equipoIds, nombreEquipo, 'equipos');
+        poblarRecursos('otOpcionesHerramientas', 'otResumenHerramientas', herramientas, herramientaIds, nombreHerramienta, 'herramientas');
+        recursosFormListos = true;
+    } catch (error) {
+        if (version !== cargaRecursosFormVersion) return;
+        console.error('prepararAsignacionesFormOt:', error);
+        ['otOpcionesEquipos', 'otOpcionesHerramientas'].forEach(idEl => {
+            document.getElementById(idEl).textContent = `${error.message} Podrás asignarlos luego desde "Gestionar".`;
+        });
+    }
+}
+
+/**
+ * Tras crear/editar la OT, asigna técnico y recursos con sus endpoints propios.
+ * Devuelve la lista de avisos (errores parciales) sin deshacer la orden guardada.
+ */
+async function aplicarAsignacionesFormOt(otId, tecnicoIdOriginal) {
+    const avisos = [];
+    const selectTecnico = document.getElementById('otTecnico');
+    const tecnicoId = selectTecnico && !selectTecnico.disabled ? selectTecnico.value : '';
+
+    if (tecnicoId && String(tecnicoId) !== String(tecnicoIdOriginal ?? '')) {
+        try {
+            const res = await fetchOperaciones(`${ENDPOINTS.ordenes}/${otId}/tecnico`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tecnicoId: parseInt(tecnicoId, 10) })
+            });
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.message || 'No se pudo asignar el técnico');
+            }
+        } catch (error) {
+            avisos.push(`Técnico: ${error.message}`);
+        }
+    }
+
+    if (recursosFormListos) {
+        const equipoIds = Array.from(document.querySelectorAll('#otOpcionesEquipos input:checked'), i => Number(i.value));
+        const herramientaIds = Array.from(document.querySelectorAll('#otOpcionesHerramientas input:checked'), i => Number(i.value));
+        const cambio = claveIds(equipoIds) !== claveIds(recursosOriginalesForm.equipoIds)
+            || claveIds(herramientaIds) !== claveIds(recursosOriginalesForm.herramientaIds);
+
+        if (cambio) {
+            try {
+                const res = await fetchOperaciones(`${ENDPOINTS.ordenes}/${otId}/recursos`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ equipoIds, herramientaIds })
+                });
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.message || 'No se pudieron asignar los recursos');
+                }
+            } catch (error) {
+                avisos.push(`Recursos: ${error.message}`);
+            }
+        }
+    }
+
+    return avisos;
+}
+
+function equipoDeCache(equipoId) {
+    return equiposListaCache.find(e => String(e.id) === String(equipoId)) || null;
+}
+
+/** Nombre legible del equipo: marca + modelo (el modelo Equipo no tiene campo "nombre"). */
+function nombreEquipoLegible(equipo, codigoRespaldo = '') {
+    if (!equipo) return codigoRespaldo;
+    return [equipo.marca, equipo.modelo].filter(Boolean).join(' ') || equipo.codigoPatrimonial || `Equipo #${equipo.id}`;
+}
+
+function nombreEquipoOt(ot) {
+    return nombreEquipoLegible(equipoDeCache(ot.equipoId), ot.equipoDescripcion || ot.equipoCodigoPatrimonial || `Equipo #${ot.equipoId}`);
+}
+
+function tituloEquipoOt(ot) {
+    const equipo = equipoDeCache(ot.equipoId);
+    const codigo = (equipo && equipo.codigoPatrimonial) || ot.equipoCodigoPatrimonial || '';
+    const serie = equipo && equipo.numeroSerie ? ` · Serie: ${equipo.numeroSerie}` : '';
+    return codigo ? `Código: ${codigo}${serie}` : '';
+}
+
+function nombreTecnico(ot) {
+    if (!ot.tecnicoId) return 'Sin asignar';
+    return ot.tecnicoNombre
+        || (tecnicosCache.find(t => String(t.id) === String(ot.tecnicoId)) || {}).nombres
+        || `Técnico #${ot.tecnicoId}`;
 }
 
 async function cargarOrdenesTrabajo() {
@@ -472,19 +615,19 @@ async function cargarOrdenesTrabajo() {
 
             // Técnico asignado — muestra el nombre, no el ID
             const tecnicoHtml = ot.tecnicoId
-                ? `<span> <strong>${escapeHtml(ot.tecnicoNombre || (tecnicosCache.find(t => String(t.id) === String(ot.tecnicoId)) || {}).nombres || 'Técnico #' + ot.tecnicoId)}</strong></span>`
-                : `<span style="color: #94a3b8; font-style: italic;">Sin asignar</span>`;
+                ? `<button type="button" class="chip-accion" onclick="abrirModalTecnico(${ot.id})" title="Cambiar técnico">${escapeHtml(nombreTecnico(ot))}</button>`
+                : `<button type="button" class="chip-accion vacio" onclick="abrirModalTecnico(${ot.id})" title="Asignar técnico">Sin asignar</button>`;
 
             // Equipo asignado — muestra código + descripción
             const equipoHtml = ot.equipoId
-                ? `<span title="${escapeHtml(ot.equipoCodigoPatrimonial || '')}" style="font-size:0.82rem;"> ${escapeHtml(ot.equipoDescripcion || ot.equipoCodigoPatrimonial || '#' + ot.equipoId)}</span>`
+                ? `<span title="${escapeHtml(tituloEquipoOt(ot))}">${escapeHtml(nombreEquipoOt(ot))}</span>`
                 : `<span style="color: #94a3b8; font-style: italic;">Sin equipo</span>`;
 
             // Cantidad de recursos asignados
             const cantRecursos = ot.recursos ? ot.recursos.length : 0;
             const recursosHtml = cantRecursos > 0
-                ? `<span style="color: var(--color-primary); font-weight: 600;"> ${cantRecursos} asignado(s)</span>`
-                : `<span style="color: #94a3b8;">0 recursos</span>`;
+                ? `<button type="button" class="chip-accion" onclick="abrirModalRecursos(${ot.id})" title="Ver o cambiar recursos">${cantRecursos} ${cantRecursos === 1 ? 'recurso' : 'recursos'}</button>`
+                : `<button type="button" class="chip-accion vacio" onclick="abrirModalRecursos(${ot.id})" title="Asignar recursos">Sin recursos</button>`;
 
             tr.innerHTML = `
                 <td><span class="codigo-ot">${escapeHtml(ot.codigo || `OT-#${ot.id}`)}</span></td>
@@ -493,14 +636,8 @@ async function cargarOrdenesTrabajo() {
                 <td>${formatearFecha(ot.fechaProgramada)}</td>
                 <td>${badgePrioridad}</td>
                 <td>${badgeEstado}</td>
-                <td>
-                    ${tecnicoHtml}
-                    <button class="btn btn-outline btn-sm" style="margin-left: 0.3rem;" onclick="abrirModalTecnico(${ot.id})" title="Asignar o cambiar técnico">Asignar</button>
-                </td>
-                <td>
-                    ${recursosHtml}
-                    <button class="btn btn-outline btn-sm" style="margin-left: 0.3rem;" onclick="abrirModalRecursos(${ot.id})" title="Gestionar recursos">Gestionar</button>
-                </td>
+                <td>${tecnicoHtml}</td>
+                <td>${recursosHtml}</td>
                 <td>
                     <div class="acciones-td">
                         <button class="btn btn-outline btn-sm" onclick="abrirModalEstado(${ot.id}, '${ot.estado}')" title="Cambiar Estado">Estado</button>
@@ -550,6 +687,10 @@ if (formOrdenTrabajo) {
             descripcion: descripcion || null
         };
 
+        const btnGuardarOt = document.getElementById('btnGuardarOt');
+        const tecnicoIdOriginal = id && otEnEdicion ? otEnEdicion.tecnicoId : null;
+        if (btnGuardarOt) btnGuardarOt.disabled = true;
+
         try {
             const url = id ? `${ENDPOINTS.ordenes}/${id}` : ENDPOINTS.ordenes;
             const method = id ? 'PUT' : 'POST';
@@ -566,14 +707,22 @@ if (formOrdenTrabajo) {
             }
 
             const data = await res.json();
+            const avisos = await aplicarAsignacionesFormOt(data.id || id, tecnicoIdOriginal);
+
             showToast(id ? `Orden ${data.codigo || ''} actualizada` : `Orden ${data.codigo || ''} creada exitosamente`, 'success');
+            if (avisos.length) {
+                showToast(`La orden se guardó, pero: ${avisos.join(' | ')}. Puedes corregirlo desde la tabla.`, 'warning', 8000);
+            }
             resetearFormOt();
             contenedorFormOt.style.display = 'none';
+            otEnEdicion = null;
             cargarOrdenesTrabajo();
 
         } catch (error) {
             console.error(error);
             showToast(error.message, 'error');
+        } finally {
+            if (btnGuardarOt) btnGuardarOt.disabled = false;
         }
     });
 }
@@ -590,6 +739,7 @@ function editarOt(id) {
     document.getElementById('otDescripcion').value = ot.descripcion || '';
 
     formOtTitulo.textContent = `Editar Orden de Trabajo ${ot.codigo || `#${ot.id}`}`;
+    prepararAsignacionesFormOt(ot);
     contenedorFormOt.style.display = 'block';
     contenedorFormOt.scrollIntoView({ behavior: 'smooth' });
 }
@@ -1082,11 +1232,147 @@ function escapeHtml(text) {
 // INICIALIZACIÓN AL CARGAR LA PÁGINA
 // =============================================================================
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     cargarTiposMantenimiento();
-    cargarOrdenesTrabajo();
-    // Pre-cargar equipos para que el combobox esté listo cuando el usuario abra el formulario
+    // Pre-cargar equipos antes de la tabla: así la columna Equipo muestra el nombre y el formulario queda listo
     const selectEquipoForm = document.getElementById('otEquipo');
-    if (selectEquipoForm) cargarEquiposEnSelect(selectEquipoForm);
+    if (selectEquipoForm) await cargarEquiposEnSelect(selectEquipoForm);
+    cargarOrdenesTrabajo();
 });
 
+
+// =============================================================================
+// HISTORIAL DE MANTENIMIENTO POR EQUIPO
+// =============================================================================
+
+const selectHistEquipo = document.getElementById('histEquipo');
+const btnRefrescarHistorial = document.getElementById('btnRefrescarHistorial');
+let cargaHistorialVersion = 0;
+
+async function asegurarEquiposCargados() {
+    if (equiposListaCache.length === 0) {
+        const res = await fetchOperaciones(ENDPOINTS.equiposApi);
+        if (!res.ok) throw new Error('No se pudo cargar la lista de equipos');
+        equiposListaCache = await res.json();
+    }
+}
+
+async function poblarSelectHistorial() {
+    if (!selectHistEquipo) return;
+    const seleccionado = selectHistEquipo.value;
+    try {
+        await asegurarEquiposCargados();
+        selectHistEquipo.innerHTML = '<option value="">Selecciona un equipo...</option>';
+        equiposListaCache.forEach(e => {
+            const opt = document.createElement('option');
+            opt.value = e.id;
+            opt.textContent = `${nombreEquipoLegible(e)}${e.codigoPatrimonial ? ' (' + e.codigoPatrimonial + ')' : ''}`;
+            selectHistEquipo.appendChild(opt);
+        });
+        if (seleccionado) selectHistEquipo.value = seleccionado;
+    } catch (error) {
+        console.error('poblarSelectHistorial:', error);
+        showToast(error.message, 'error');
+    }
+}
+
+function limpiarHistorial(mensaje) {
+    document.getElementById('histResumen').hidden = true;
+    document.getElementById('listaHistorialEquipo').innerHTML =
+        `<tr><td colspan="8" class="tabla-vacia">${escapeHtml(mensaje)}</td></tr>`;
+}
+
+async function cargarHistorialEquipo() {
+    if (!selectHistEquipo) return;
+    const equipoId = selectHistEquipo.value;
+    if (!equipoId) {
+        limpiarHistorial('Selecciona un equipo para ver su historial.');
+        return;
+    }
+
+    const version = ++cargaHistorialVersion;
+    const lista = document.getElementById('listaHistorialEquipo');
+    lista.innerHTML = '<tr><td colspan="8" class="tabla-vacia">Cargando historial...</td></tr>';
+
+    try {
+        const res = await fetchOperaciones(ENDPOINTS.ordenes);
+        if (!res.ok) throw new Error('Error al consultar las órdenes de trabajo');
+        const ordenes = await res.json();
+        if (version !== cargaHistorialVersion) return;
+
+        const registros = ordenes
+            .map(ot => {
+                if (String(ot.equipoId) === String(equipoId)) return { ot, participacion: 'Mantenimiento' };
+                if ((ot.recursos || []).some(r => String(r.equipoId) === String(equipoId))) return { ot, participacion: 'Recurso' };
+                return null;
+            })
+            .filter(Boolean)
+            .sort((a, b) => String(b.ot.fechaProgramada || '').localeCompare(String(a.ot.fechaProgramada || '')));
+
+        // Resumen
+        const equipo = equipoDeCache(equipoId);
+        const hoy = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD en hora local
+        const mantenimientos = registros.filter(r => r.participacion === 'Mantenimiento').map(r => r.ot);
+        const finalizadas = mantenimientos.filter(o => o.estado === 'FINALIZADA');
+        const ultimo = finalizadas.map(o => o.fechaProgramada).filter(Boolean).sort().pop();
+        const proximo = mantenimientos
+            .filter(o => o.fechaProgramada && o.fechaProgramada >= hoy && !['FINALIZADA', 'CANCELADA'].includes(o.estado))
+            .map(o => o.fechaProgramada).sort()[0];
+
+        document.getElementById('histNombre').textContent = nombreEquipoLegible(equipo, `Equipo #${equipoId}`);
+        document.getElementById('histDetalle').textContent = equipo
+            ? [equipo.codigoPatrimonial, equipo.ubicacion, equipo.estado].filter(Boolean).join(' · ')
+            : '';
+        document.getElementById('histTotal').textContent = mantenimientos.length;
+        document.getElementById('histFinalizadas').textContent = finalizadas.length;
+        document.getElementById('histUltimo').textContent = ultimo ? formatearFecha(ultimo) : 'Sin registros';
+        document.getElementById('histProximo').textContent = proximo ? formatearFecha(proximo) : 'Ninguno';
+        document.getElementById('histResumen').hidden = false;
+
+        // Tabla
+        lista.innerHTML = '';
+        if (!registros.length) {
+            lista.innerHTML = '<tr><td colspan="8" class="tabla-vacia">Este equipo aún no tiene órdenes de trabajo registradas.</td></tr>';
+            return;
+        }
+        registros.forEach(({ ot, participacion }) => {
+            const tr = document.createElement('tr');
+            const prioridad = (ot.prioridad || '').toLowerCase();
+            const estado = (ot.estado || '').toLowerCase();
+            const participacionHtml = participacion === 'Mantenimiento'
+                ? '<strong>Mantenimiento</strong>'
+                : '<span class="participacion-recurso">Usado como recurso</span>';
+            tr.innerHTML = `
+                <td><span class="codigo-ot">${escapeHtml(ot.codigo || `OT-#${ot.id}`)}</span></td>
+                <td>${participacionHtml}</td>
+                <td>${escapeHtml(ot.tipoMantenimientoNombre || `Tipo #${ot.tipoMantenimientoId}`)}</td>
+                <td>${formatearFecha(ot.fechaProgramada)}</td>
+                <td><span class="badge badge-prioridad-${escapeHtml(prioridad)}">${escapeHtml(ot.prioridad || '-')}</span></td>
+                <td><span class="badge badge-estado-${escapeHtml(estado)}">${escapeHtml(ot.estado || '-')}</span></td>
+                <td>${escapeHtml(nombreTecnico(ot))}</td>
+                <td style="max-width: 280px; font-size: 0.85rem; color: #475569;">${escapeHtml(ot.descripcion || '—')}</td>
+            `;
+            lista.appendChild(tr);
+        });
+    } catch (error) {
+        if (version !== cargaHistorialVersion) return;
+        console.error('cargarHistorialEquipo:', error);
+        limpiarHistorial(error.message);
+    }
+}
+
+if (selectHistEquipo) selectHistEquipo.addEventListener('change', cargarHistorialEquipo);
+if (btnRefrescarHistorial) {
+    btnRefrescarHistorial.addEventListener('click', async () => {
+        equiposListaCache = [];
+        await poblarSelectHistorial();
+        cargarHistorialEquipo();
+    });
+}
+const tabHistorialBtn = document.querySelector('.tab-btn[data-tab="tab-historial"]');
+if (tabHistorialBtn) {
+    tabHistorialBtn.addEventListener('click', async () => {
+        await poblarSelectHistorial();
+        if (selectHistEquipo.value) cargarHistorialEquipo();
+    });
+}
