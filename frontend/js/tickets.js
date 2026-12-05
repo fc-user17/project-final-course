@@ -42,7 +42,7 @@ let ticketSeleccionadoId = null;
 // =============================================================================
 document.addEventListener("DOMContentLoaded", () => {
     verificarSesion();
-    configurarTabs();
+    configurarNavegacion();
     configurarFormularioCrear();
     configurarFiltros();
     configurarModal();
@@ -55,6 +55,7 @@ function verificarSesion() {
     const token = getAuthToken();
     const emailSpan = document.getElementById("userEmailDisplay");
     const roleSpan = document.getElementById("userRoleDisplay");
+    const avatarEl = document.getElementById("userAvatarInitials");
     const logoutBtn = document.getElementById("logoutBtn");
 
     if (!token) {
@@ -63,8 +64,17 @@ function verificarSesion() {
         return;
     }
 
-    if (emailSpan) emailSpan.textContent = getAuthEmail();
-    if (roleSpan) roleSpan.textContent = getAuthRole();
+    const email = getAuthEmail();
+    const rol = getAuthRole();
+
+    if (emailSpan) emailSpan.textContent = email;
+    if (roleSpan) roleSpan.textContent = rol;
+    if (avatarEl) {
+        avatarEl.textContent = rol && rol !== "INVITADO"
+            ? rol.slice(0, 2).toUpperCase()
+            : email.slice(0, 2).toUpperCase();
+        avatarEl.title = `${email} (${rol})`;
+    }
 
     if (logoutBtn) {
         logoutBtn.addEventListener("click", () => {
@@ -78,27 +88,53 @@ function verificarSesion() {
 }
 
 // =============================================================================
-// TABS
+// NAVEGACIÓN ENTRE SECCIONES (referencia RR. HH.)
 // =============================================================================
-function configurarTabs() {
-    const tabButtons = document.querySelectorAll(".tickets-tab-btn");
-    tabButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
-            tabButtons.forEach(b => b.classList.remove("active"));
-            document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+function mostrarSeccion(id) {
+    const secciones = document.querySelectorAll(".page-section");
+    const target = document.getElementById(id);
+    if (!target || !target.classList.contains("page-section")) return;
 
-            btn.classList.add("active");
-            const targetId = btn.getAttribute("data-tab");
-            const targetPane = document.getElementById(targetId);
-            if (targetPane) targetPane.classList.add("active");
+    secciones.forEach(s => s.classList.remove("active-section"));
+    target.classList.add("active-section");
 
-            if (targetId === "tab-mis-tickets") {
-                cargarMisTickets();
-            } else if (targetId === "tab-gestion-ti") {
-                cargarTodosTickets();
-            }
+    document.querySelectorAll(".sidebar-nav .nav-link").forEach(enlace => {
+        const activo = enlace.getAttribute("href") === `#${id}`;
+        enlace.classList.toggle("active", activo);
+        if (activo) {
+            enlace.setAttribute("aria-current", "page");
+        } else {
+            enlace.removeAttribute("aria-current");
+        }
+    });
+
+    if (id === "inicio") {
+        cargarEstadisticas();
+    } else if (id === "mis-tickets") {
+        cargarMisTickets();
+    } else if (id === "gestion-ti") {
+        cargarTodosTickets();
+    }
+}
+
+function configurarNavegacion() {
+    document.querySelectorAll('.sidebar-nav .nav-link[href^="#"], .js-section-link[href^="#"]').forEach(enlace => {
+        enlace.addEventListener("click", evento => {
+            const id = enlace.getAttribute("href").substring(1);
+            if (!document.getElementById(id)) return;
+
+            evento.preventDefault();
+            mostrarSeccion(id);
+            history.replaceState(null, "", `#${id}`);
         });
     });
+
+    const idInicial = window.location.hash.substring(1);
+    if (idInicial && document.getElementById(idInicial)) {
+        mostrarSeccion(idInicial);
+    } else {
+        mostrarSeccion("inicio");
+    }
 }
 
 // =============================================================================
@@ -196,9 +232,9 @@ function configurarFormularioCrear() {
             cargarMisTickets();
             cargarTodosTickets();
 
-            // Cambiar a la pestaña de "Mis Tickets"
-            const tabMisTicketsBtn = document.querySelector("[data-tab='tab-mis-tickets']");
-            if (tabMisTicketsBtn) tabMisTicketsBtn.click();
+            // Cambiar a la sección de "Mis Tickets"
+            mostrarSeccion("mis-tickets");
+            history.replaceState(null, "", "#mis-tickets");
 
         } catch (error) {
             showToast(`No se pudo crear el ticket: ${error.message}`, "error");

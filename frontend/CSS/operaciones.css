@@ -868,3 +868,54 @@ body {
   .form-acciones { flex-direction: column; }
   .form-acciones .btn { width: 100%; }
 }
+
+/* ===== Etiquetas clicables de Técnico / Recursos en la tabla de OTs ===== */
+.chip-accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.chip-accion:hover { background: #dbeafe; border-color: #93c5fd; }
+.chip-accion:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.chip-accion.vacio {
+  border-style: dashed;
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #64748b;
+  font-weight: 500;
+  font-style: italic;
+}
+.chip-accion.vacio:hover { background: #f8fafc; border-color: #94a3b8; }
+
+/* ===== Historial por equipo ===== */
+.historial-resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.historial-resumen[hidden] { display: none; }
+.historial-dato {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+.historial-dato span { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+.historial-dato strong { font-size: 1.05rem; color: #1e293b; }
+.historial-dato small { font-size: 0.78rem; color: #64748b; }
+.participacion-recurso { color: #64748b; font-size: 0.82rem; }

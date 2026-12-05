@@ -28,17 +28,19 @@
     // Matriz de permisos por página según el rol (RF-503: RBAC)
     // El rol ADMIN siempre tiene acceso a todo.
     const PAGE_PERMISSIONS = {
-        "index.html": ["ADMIN", "RRHH", "FINANZAS", "TECNICO"],
+       "index.html": ["ADMIN", "RRHH", "FINANZAS", "TECNICO", "TRABAJADOR"],
         "personal.html": ["ADMIN", "RRHH"],
         "RRHH.html": ["ADMIN", "RRHH"],
         "rrhh.html": ["ADMIN", "RRHH"],
+        "permisos-vacaciones.html": ["ADMIN", "RRHH"],
         "pagos.html": ["ADMIN", "FINANZAS"],
         "proveedores.html": ["ADMIN", "FINANZAS"],
         "compras.html": ["ADMIN", "FINANZAS"],
         "ventas.html": ["ADMIN", "FINANZAS"],
+        "administracion.html": ["ADMIN", "FINANZAS"],
         "operaciones.html": ["ADMIN", "TECNICO"],
         "almacen.html": ["ADMIN", "TECNICO"],
-        "tickets.html": ["ADMIN", "RRHH", "FINANZAS", "TECNICO"]
+        "tickets.html": ["ADMIN", "TECNICO"]
     };
 
     // Mapeo de tarjetas de módulos en index.html con sus roles permitidos
@@ -48,9 +50,10 @@
         "ventas": ["ADMIN", "FINANZAS"],
         "pagos": ["ADMIN", "FINANZAS"],
         "proveedores": ["ADMIN", "FINANZAS"],
+        "administracion": ["ADMIN", "FINANZAS"],
         "operaciones": ["ADMIN", "TECNICO"],
         "almacen": ["ADMIN", "TECNICO"],
-        "tickets": ["ADMIN", "RRHH", "FINANZAS", "TECNICO"]
+        "tickets": ["ADMIN", "TECNICO"]
     };
 
     /**
@@ -220,10 +223,16 @@
 
         const esPaginaLogin = currentPage === "login.html";
 
-        // Si está en login.html y ya tiene sesión activa, enviarlo al inicio
+        // Si está en login.html y ya tiene sesión activa, enviarlo a su página de inicio
         if (esPaginaLogin) {
             if (window.auth.isAuthenticated()) {
-                window.location.href = "index.html";
+                const user = window.auth.getUser();
+                const rutasInicio = {
+                    TECNICO: "tickets.html",
+                    RRHH: "RRHH.html",
+                    FINANZAS: "administracion.html"
+                };
+                window.location.href = (user && rutasInicio[user.rol]) || "index.html";
             }
             return;
         }

@@ -83,6 +83,42 @@
     outline: none;
 }
 
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrapper input {
+    width: 100%;
+    padding-right: 2.75rem;
+    box-sizing: border-box;
+}
+
+.btn-toggle-password {
+    position: absolute;
+    right: 0.55rem;
+    background: transparent;
+    border: none;
+    padding: 0.3rem 0.4rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1.05rem;
+    line-height: 1;
+    color: #64748b;
+    transition: color 0.15s, background-color 0.15s;
+}
+
+.btn-toggle-password:hover {
+    color: var(--color-primary);
+    background-color: #f1f5f9;
+}
+
+.btn-toggle-password:focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
+}
+
 .btn-login {
     background-color: var(--color-primary);
     color: var(--color-white);
@@ -156,6 +192,16 @@
 
 .demo-credentials li {
     margin-bottom: 0.25rem;
+    padding: 0.25rem 0.4rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.demo-credentials li:hover,
+.demo-credentials li:focus-visible {
+    background-color: #e2e8f0;
+    outline: none;
 }
 
 .demo-credentials code {
