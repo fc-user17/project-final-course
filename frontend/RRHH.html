@@ -50,7 +50,15 @@
                     <a href="#documentos" class="nav-link">
                         <span class="nav-icon">▤</span>
                         <span>Documentos</span>
+
                     </a>
+
+
+                    <a href="#boletas" class="nav-link">
+                        <span class="nav-icon">▧</span>
+                        <span>Boletas de pago</span>
+                    </a>
+
                     <a href="permisos-vacaciones.html" class="nav-link">
                         <span class="nav-icon">▣</span>
                         <span>Permisos y Vacaciones</span>
@@ -189,6 +197,139 @@
                     </a>
                 </div>
             </section>
+
+
+
+<!-- ========================================== -->
+<!-- BOLETAS DE PAGO -->
+<!-- ========================================== -->
+
+<section id="boletas" class="page-section">
+
+    <div class="section-heading section-heading-spaced">
+        <div>
+            <p class="eyebrow">GESTIÓN DE REMUNERACIONES</p>
+            <h2>Boletas de pago</h2>
+            <p>Gestiona y publica las boletas de remuneraciones de los trabajadores.</p>
+        </div>
+    </div>
+
+    <!-- REGISTRAR BOLETA -->
+    <div class="content-card">
+
+        <div class="card-heading">
+            <div class="card-heading-icon">▤</div>
+            <div>
+                <h3>Registrar nueva boleta</h3>
+                <p>Selecciona al trabajador y adjunta su boleta en PDF.</p>
+            </div>
+        </div>
+
+        <form id="formBoletaPago" enctype="multipart/form-data">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="boletaTrabajador">Trabajador</label>
+                    <select id="boletaTrabajador" name="trabajadorId" required>
+                        <option value="">Seleccionar trabajador</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="boletaMes">Mes</label>
+                    <select id="boletaMes" name="mes" required>
+                        <option value="">Seleccionar mes</option>
+                        <option value="1">Enero</option>
+                        <option value="2">Febrero</option>
+                        <option value="3">Marzo</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Mayo</option>
+                        <option value="6">Junio</option>
+                        <option value="7">Julio</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
+                        <option value="12">Diciembre</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="boletaAnio">Año</label>
+                    <input type="number" id="boletaAnio" name="anio"
+                        min="2000" max="2100" value="2026" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="boletaArchivo">Archivo PDF</label>
+                    <input type="file" id="boletaArchivo" name="archivo"
+                        accept=".pdf,application/pdf" required>
+                    <small class="field-help">Formato PDF. Tamaño máximo: 10 MB.</small>
+                </div>
+
+            </div>
+
+            <div class="form-actions form-actions-full">
+                <button type="submit" class="button button-primary">
+                    Registrar boleta
+                </button>
+
+                <button type="reset" class="button button-secondary">
+                    Limpiar
+                </button>
+            </div>
+
+            <div id="mensajeBoleta" class="form-message form-actions-full"
+                role="status" aria-live="polite"></div>
+
+        </form>
+    </div>
+
+    <!-- BOLETAS REGISTRADAS -->
+    <div class="content-card">
+
+        <div class="card-heading card-heading-between">
+            <div>
+                <h3>Boletas registradas</h3>
+                <p>Consulta las boletas que han sido cargadas.</p>
+            </div>
+
+            <span class="section-tag">Archivo digital</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Trabajador</th>
+                        <th>Periodo</th>
+                        <th>Archivo</th>
+                        <th>Fecha de carga</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="listaBoletasPago">
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            Las boletas registradas aparecerán aquí.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-footer">
+            <span>Historial de boletas</span>
+            <span>SEA RR. HH.</span>
+        </div>
+
+    </div>
+
+</section>
+
+
 
             <!-- SECCIÓN DE TRABAJADORES -->
             <section id="trabajadores" class="page-section">
@@ -653,6 +794,7 @@
     <!-- JavaScript del proyecto -->
     <script src="js/app.js"></script>
     <script src="js/navegacion-trabajador.js"></script>
+    <script src="js/boletas-rrhh.js"></script>
 
 </body>
 
