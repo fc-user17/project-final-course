@@ -1,0 +1,96 @@
+.reportes-almacen {
+    max-width: 1400px;
+}
+
+.reportes-almacen .almacen-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+}
+
+.reportes-almacen .almacen-intro > div {
+    flex: 1 1 420px;
+}
+
+.reportes-almacen .almacen-intro button {
+    flex: 0 0 auto;
+}
+
+.reportes-seccion {
+    overflow: hidden;
+}
+
+.reportes-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.reportes-encabezado h2 {
+    margin: 0;
+}
+
+.reportes-encabezado p {
+    margin: 0.35rem 0 0;
+    color: #64748b;
+}
+
+.reportes-estado {
+    min-height: 1.5rem;
+    margin: 0 0 0.75rem;
+    color: #59636e;
+}
+
+.reportes-estado-error {
+    color: #a12622;
+}
+
+.reportes-estado-exito {
+    color: #216e39;
+}
+
+.reportes-seccion .tabla-contenedor {
+    max-height: 440px;
+}
+
+.reportes-seccion table {
+    min-width: 760px;
+}
+
+.reportes-seccion:nth-of-type(4) table {
+    min-width: 1050px;
+}
+
+.reportes-seccion tbody td:nth-child(4),
+.reportes-seccion tbody td:nth-child(5),
+.reportes-seccion tbody td:nth-child(6),
+.reportes-seccion tbody td:nth-child(7),
+.reportes-seccion tbody td:nth-child(8) {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 700px) {
+    .reportes-almacen .almacen-intro {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .reportes-almacen .almacen-intro button,
+    .reportes-encabezado > button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reportes-almacen *,
+    .reportes-almacen *::before,
+    .reportes-almacen *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
