@@ -28,7 +28,7 @@
     // Matriz de permisos por página según el rol (RF-503: RBAC)
     // El rol ADMIN siempre tiene acceso a todo.
     const PAGE_PERMISSIONS = {
-        "index.html": ["ADMIN", "RRHH", "FINANZAS", "TECNICO"],
+       "index.html": ["ADMIN", "RRHH", "FINANZAS", "TECNICO", "TRABAJADOR"],
         "personal.html": ["ADMIN", "RRHH"],
         "RRHH.html": ["ADMIN", "RRHH"],
         "rrhh.html": ["ADMIN", "RRHH"],
