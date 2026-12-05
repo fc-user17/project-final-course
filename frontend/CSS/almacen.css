@@ -56,10 +56,43 @@ body {
 }
 
 .almacen-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
     border-left: 5px solid var(--color-secondary);
     background:
         radial-gradient(ellipse at top right, rgba(46, 117, 182, 0.1), transparent 48%),
         var(--color-white);
+}
+
+.almacen-enlace-reportes {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0.62rem 0.95rem;
+    border: 1px solid #1f4e79;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #1f4e79, #2e75b6);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.almacen-enlace-reportes:hover {
+    background: linear-gradient(135deg, #173c60, #245f96);
+    box-shadow: 0 5px 12px rgba(31, 78, 121, 0.28);
+    transform: translateY(-1px);
+}
+
+.almacen-enlace-reportes:focus-visible {
+    outline: 3px solid rgba(46, 117, 182, 0.35);
+    outline-offset: 2px;
 }
 
 .almacen-intro h2 {
@@ -606,6 +639,15 @@ body {
         padding: 1rem;
     }
 
+    .almacen-intro {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .almacen-enlace-reportes {
+        width: 100%;
+    }
+
     .almacen-seccion-encabezado {
         align-items: flex-start;
         flex-direction: column;
@@ -641,6 +683,7 @@ body {
     .almacen-panel.active,
     .almacen-metrica,
     .almacen button,
+    .almacen-enlace-reportes,
     .almacen .tabla-contenedor tbody tr {
         animation: none;
         transition: none;
