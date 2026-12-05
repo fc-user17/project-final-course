@@ -4,264 +4,412 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistemas & Mesa de Ayuda TI - Sistema de Gestión Empresarial</title>
+    <meta name="description" content="Módulo de Sistemas y Mesa de Ayuda TI.">
+    <title>Sistemas &amp; Mesa de Ayuda TI | Gestión de Tickets</title>
 
-    <link rel="stylesheet" href="css/variables.css">
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/layout.css">
-    <link rel="stylesheet" href="css/components.css">
-    <link rel="stylesheet" href="css/tickets.css">
+    <!-- Estilos generales del proyecto (referencia RR. HH.) -->
+    <link rel="stylesheet" href="CSS/variables.css">
+    <link rel="stylesheet" href="CSS/base.css">
+    <link rel="stylesheet" href="CSS/layout.css">
+    <link rel="stylesheet" href="CSS/components.css">
+    <link rel="stylesheet" href="CSS/auth.css">
+    <link rel="stylesheet" href="CSS/tickets.css">
 </head>
 
-<body class="tickets-body">
+<body>
+    <div class="rrhh-layout">
 
-    <!-- HEADER PRINCIPAL -->
-    <header class="tickets-header">
-        <div class="tickets-header-content">
-            <div class="tickets-brand">
-                <h1>💻 Sistemas & Mesa de Ayuda TI</h1>
-                <p>Gestión de incidentes, requerimientos y soporte informático empresarial</p>
+        <!-- MENÚ LATERAL (referencia RR. HH.) -->
+        <aside class="sidebar">
+            <a class="brand" href="index.html">
+                <span class="brand-logo">TI</span>
+                <span class="brand-text">
+                    <strong>SISTEMAS TI</strong>
+                    <small>MESA DE AYUDA</small>
+                </span>
+            </a>
+
+            <div class="sidebar-section">
+                <p class="sidebar-label">MENÚ PRINCIPAL</p>
+
+                <nav class="sidebar-nav" aria-label="Navegación de Sistemas y Mesa de Ayuda TI">
+                    <a href="#inicio" class="nav-link active">
+                        <span class="nav-icon">▦</span>
+                        <span>Panel principal</span>
+                    </a>
+
+                    <a href="#mis-tickets" class="nav-link">
+                        <span class="nav-icon">📋</span>
+                        <span>Mis tickets</span>
+                    </a>
+
+                    <a href="#nuevo-ticket" class="nav-link">
+                        <span class="nav-icon">＋</span>
+                        <span>Nuevo ticket</span>
+                    </a>
+
+                    <a href="#gestion-ti" class="nav-link">
+                        <span class="nav-icon">🛠️</span>
+                        <span>Panel de control TI</span>
+                    </a>
+                </nav>
             </div>
 
-            <nav class="tickets-nav-links" aria-label="Navegación del módulo">
-                <a href="index.html" class="tickets-nav-link">🏠 Inicio</a>
-                      <a href="asistencia-trabajador.html">Trabajador</a>
-                <a href="operaciones.html" class="tickets-nav-link">Operaciones</a>
-                <a href="almacen.html" class="tickets-nav-link">Almacén</a>
-                <a href="RRHH.html" class="tickets-nav-link">RRHH</a>
-
-                <div class="tickets-user-pill">
-                    <span>👤 <span id="userEmailDisplay">cargando...</span></span>
-                    <span id="userRoleDisplay" class="tickets-user-role">—</span>
-                    <button id="logoutBtn" class="tickets-logout-btn" title="Cerrar sesión">Salir</button>
-                </div>
-            </nav>
-        </div>
-    </header>
-
-    <!-- CONTENEDOR PRINCIPAL -->
-    <main class="tickets-container">
-
-        <!-- MÉTRICAS EN TIEMPO REAL -->
-        <section class="metrics-grid">
-            <div class="metric-card">
-                <div class="metric-info">
-                    <h4>Total Solicitudes</h4>
-                    <p class="metric-num" id="metricTotal">0</p>
-                </div>
-                <div class="metric-icon">📊</div>
-            </div>
-
-            <div class="metric-card" style="border-left: 4px solid var(--tck-warning);">
-                <div class="metric-info">
-                    <h4>Tickets Abiertos</h4>
-                    <p class="metric-num" id="metricAbiertos" style="color: var(--tck-warning);">0</p>
-                </div>
-                <div class="metric-icon">⚠️</div>
-            </div>
-
-            <div class="metric-card" style="border-left: 4px solid var(--tck-accent);">
-                <div class="metric-info">
-                    <h4>En Atención TI</h4>
-                    <p class="metric-num" id="metricEnProceso" style="color: var(--tck-accent);">0</p>
-                </div>
-                <div class="metric-icon">🔄</div>
-            </div>
-
-            <div class="metric-card" style="border-left: 4px solid var(--tck-success);">
-                <div class="metric-info">
-                    <h4>Resueltos</h4>
-                    <p class="metric-num" id="metricResueltos" style="color: var(--tck-success);">0</p>
-                </div>
-                <div class="metric-icon">✅</div>
-            </div>
-
-            <div class="metric-card" style="border-left: 4px solid var(--tck-purple);">
-                <div class="metric-info">
-                    <h4>Mis Requerimientos</h4>
-                    <p class="metric-num" id="metricMisTickets" style="color: var(--tck-purple);">0</p>
-                </div>
-                <div class="metric-icon">📌</div>
-            </div>
-        </section>
-
-        <!-- PESTAÑAS DE NAVEGACIÓN -->
-        <div class="tickets-tabs" role="tablist">
-            <button class="tickets-tab-btn active" data-tab="tab-mis-tickets">📋 Mis Tickets Registrados</button>
-            <button class="tickets-tab-btn" data-tab="tab-nuevo-ticket">➕ Generar Nuevo Ticket</button>
-            <button class="tickets-tab-btn" data-tab="tab-gestion-ti">🛠️ Panel de Control TI (Todos)</button>
-        </div>
-
-        <!-- TAB 1: MIS TICKETS -->
-        <div id="tab-mis-tickets" class="tab-pane active">
-            <div class="tck-card">
-                <div class="tck-card-header">
+            <div class="sidebar-bottom">
+                <div class="sidebar-help">
+                    <span class="help-icon">?</span>
                     <div>
-                        <h2>Mis Tickets de Soporte</h2>
-                        <p>Historial y estado de los requerimientos técnicos que has reportado</p>
+                        <strong>¿Necesitas ayuda?</strong>
+                        <p>Registra incidentes y da seguimiento a tus solicitudes de soporte.</p>
                     </div>
-                    <button class="tck-btn tck-btn-primary" onclick="document.querySelector('[data-tab=\'tab-nuevo-ticket\']').click()">
-                        + Crear Solicitud
-                    </button>
                 </div>
 
-                <div class="tck-table-responsive">
-                    <table class="tck-table">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Asunto</th>
-                                <th>Categoría</th>
-                                <th>Prioridad</th>
-                                <th>Estado</th>
-                                <th>Fecha Registro</th>
-                                <th>Detalle</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tablaMisTicketsBody">
-                            <tr>
-                                <td colspan="7" style="text-align: center; padding: 2rem;">Cargando tus tickets...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <a href="index.html" class="back-link">
+                    <span>←</span>
+                    Volver al sistema
+                </a>
             </div>
-        </div>
+        </aside>
 
-        <!-- TAB 2: NUEVO TICKET -->
-        <div id="tab-nuevo-ticket" class="tab-pane">
-            <div class="tck-card">
-                <div class="tck-card-header">
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="main-content">
+
+            <!-- BARRA SUPERIOR -->
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <span>Sistema empresarial</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <strong>Sistemas &amp; Mesa de Ayuda TI</strong>
+                </div>
+
+                <div class="topbar-right">
+                    <span class="system-status">
+                        <span class="status-dot"></span>
+                        Mesa de ayuda activa
+                    </span>
+
+                    <div class="user-avatar" id="userAvatarInitials" aria-label="Usuario">TI</div>
+                </div>
+            </header>
+
+            <!-- PANEL PRINCIPAL -->
+            <section id="inicio" class="page-section active-section">
+                <div class="welcome-section">
                     <div>
-                        <h2>Generar Ticket de Soporte TI</h2>
-                        <p>Completa los datos de la incidencia o solicitud para que el equipo de Sistemas te atienda</p>
+                        <p class="eyebrow">SOPORTE INFORMÁTICO EMPRESARIAL</p>
+                        <h1>Sistemas &amp; Mesa de Ayuda TI</h1>
+                        <p class="welcome-description">
+                            Gestiona incidentes, requerimientos técnicos y el seguimiento
+                            de tus tickets de soporte desde un solo lugar.
+                        </p>
                     </div>
+
+                    <a href="#nuevo-ticket" class="button button-primary js-section-link">
+                        <span>＋</span>
+                        Nuevo ticket
+                    </a>
                 </div>
 
-                <form id="formNuevoTicket" class="tck-form-grid">
-                    <div class="tck-form-group col-full">
-                        <label for="ticketTitulo" class="tck-label">Asunto o Título del Problema *</label>
-                        <input type="text" id="ticketTitulo" class="tck-input" required maxlength="150"
-                            placeholder="Ej: Falla al imprimir reportes de almacén en impresora de red">
-                    </div>
+                <!-- TARJETAS DE RESUMEN -->
+                <div class="stats-grid stats-grid-5">
+                    <article class="stat-card">
+                        <div class="stat-icon stat-icon-blue">📊</div>
+                        <div class="stat-information">
+                            <p>Total de solicitudes</p>
+                            <h2 id="metricTotal">0</h2>
+                            <span class="stat-note">Tickets en el sistema</span>
+                        </div>
+                    </article>
 
-                    <div class="tck-form-group">
-                        <label for="ticketCategoria" class="tck-label">Categoría del Problema *</label>
-                        <select id="ticketCategoria" class="tck-select" required>
-                            <option value="HARDWARE">💻 Hardware y Equipos (PC, Laptop, Impresora)</option>
-                            <option value="SOFTWARE">💿 Software y Aplicaciones del Sistema</option>
-                            <option value="REDES_CONECTIVIDAD">🌐 Redes, WiFi y Conectividad</option>
-                            <option value="ACCESOS_SEGURIDAD">🔒 Accesos, Contraseñas y Permisos</option>
-                            <option value="CORREO_COMUNICACIONES">✉️ Correo y Comunicaciones</option>
-                            <option value="OTRO">❓ Otro Requerimiento TI</option>
-                        </select>
-                    </div>
+                    <article class="stat-card">
+                        <div class="stat-icon stat-icon-orange">⚠️</div>
+                        <div class="stat-information">
+                            <p>Tickets abiertos</p>
+                            <h2 id="metricAbiertos">0</h2>
+                            <span class="stat-note">Pendientes de atención</span>
+                        </div>
+                    </article>
 
-                    <div class="tck-form-group">
-                        <label for="ticketPrioridad" class="tck-label">Nivel de Prioridad *</label>
-                        <select id="ticketPrioridad" class="tck-select" required>
-                            <option value="BAJA">Baja (Requerimiento o consulta menor)</option>
-                            <option value="MEDIA" selected>Media (Inconveniente habitual sin parálisis total)</option>
-                            <option value="ALTA">Alta (Afecta el flujo operativo de trabajo)</option>
-                            <option value="URGENTE">Urgente (Bloqueo crítico / Parada de operaciones)</option>
-                        </select>
-                    </div>
+                    <article class="stat-card">
+                        <div class="stat-icon stat-icon-blue">🔄</div>
+                        <div class="stat-information">
+                            <p>En atención TI</p>
+                            <h2 id="metricEnProceso">0</h2>
+                            <span class="stat-note">En diagnóstico técnico</span>
+                        </div>
+                    </article>
 
-                    <div class="tck-form-group col-full">
-                        <label for="ticketDescripcion" class="tck-label">Descripción Detallada de la Incidencia *</label>
-                        <textarea id="ticketDescripcion" class="tck-textarea" rows="4" required maxlength="2000"
-                            placeholder="Describe qué ocurrió, mensaje de error (si hubo), equipo afectado y pasos previos..."></textarea>
-                    </div>
+                    <article class="stat-card">
+                        <div class="stat-icon stat-icon-green">✓</div>
+                        <div class="stat-information">
+                            <p>Resueltos</p>
+                            <h2 id="metricResueltos">0</h2>
+                            <span class="stat-note">Incidentes atendidos</span>
+                        </div>
+                    </article>
 
-                    <div class="tck-form-group col-full" style="display: flex; flex-direction: row; justify-content: flex-end; gap: 1rem; margin-top: 1rem;">
-                        <button type="reset" class="tck-btn tck-btn-outline">Limpiar</button>
-                        <button type="submit" class="tck-btn tck-btn-primary">🚀 Registrar Ticket de Soporte</button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                    <article class="stat-card">
+                        <div class="stat-icon stat-icon-purple">📌</div>
+                        <div class="stat-information">
+                            <p>Mis requerimientos</p>
+                            <h2 id="metricMisTickets">0</h2>
+                            <a href="#mis-tickets" class="stat-link js-section-link">Ver mis tickets →</a>
+                        </div>
+                    </article>
+                </div>
 
-        <!-- TAB 3: GESTIÓN TI (TODOS LOS TICKETS) -->
-        <div id="tab-gestion-ti" class="tab-pane">
-            <div class="tck-card">
-                <div class="tck-card-header">
+                <!-- ACCESOS RÁPIDOS -->
+                <div class="section-heading">
                     <div>
-                        <h2>Panel de Mesa de Ayuda TI</h2>
-                        <p>Bandeja integral de tickets para diagnóstico, atención técnica y resolución</p>
+                        <h2>Accesos rápidos</h2>
+                        <p>Entra directamente a la sección que necesitas.</p>
                     </div>
                 </div>
 
-                <!-- BARRA DE FILTROS -->
-                <div class="tck-filters">
+                <div class="quick-access-grid">
+                    <a href="#mis-tickets" class="quick-access-card js-section-link">
+                        <span class="quick-icon quick-blue">📋</span>
+                        <span class="quick-text">
+                            <strong>Mis tickets registrados</strong>
+                            <small>Consultar estado y soluciones</small>
+                        </span>
+                        <span class="quick-arrow">→</span>
+                    </a>
+
+                    <a href="#nuevo-ticket" class="quick-access-card js-section-link">
+                        <span class="quick-icon quick-green">＋</span>
+                        <span class="quick-text">
+                            <strong>Generar nuevo ticket</strong>
+                            <small>Reportar una incidencia o solicitud</small>
+                        </span>
+                        <span class="quick-arrow">→</span>
+                    </a>
+
+                    <a href="#gestion-ti" class="quick-access-card js-section-link">
+                        <span class="quick-icon quick-orange">🛠️</span>
+                        <span class="quick-text">
+                            <strong>Panel de control TI</strong>
+                            <small>Atender y resolver todos los tickets</small>
+                        </span>
+                        <span class="quick-arrow">→</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: MIS TICKETS -->
+            <section id="mis-tickets" class="page-section">
+                <div class="section-heading section-heading-spaced">
                     <div>
-                        <label class="tck-label" style="margin-right: 0.5rem;">Filtrar por Estado:</label>
-                        <select id="filtroEstadoGestion" class="tck-select">
-                            <option value="">Todos los Estados</option>
-                            <option value="ABIERTO">Abiertos</option>
-                            <option value="EN_PROCESO">En Proceso</option>
-                            <option value="RESUELTO">Resueltos</option>
-                            <option value="CERRADO">Cerrados</option>
-                            <option value="CANCELADO">Cancelados</option>
-                        </select>
+                        <p class="eyebrow">MIS REQUERIMIENTOS</p>
+                        <h2>Mis tickets de soporte</h2>
+                        <p>Historial y estado de los requerimientos técnicos que has reportado.</p>
                     </div>
 
-                    <div style="flex-grow: 1; max-width: 400px;">
-                        <input type="text" id="buscarTicketGestion" class="tck-input" style="width: 100%;"
-                            placeholder="Buscar por código, asunto, solicitante...">
+                    <a href="#nuevo-ticket" class="button button-primary js-section-link">
+                        <span>＋</span>
+                        Crear solicitud
+                    </a>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-heading card-heading-between">
+                        <div>
+                            <h3>Listado de solicitudes propias</h3>
+                            <p>Revisa el avance o abre el detalle de cada ticket.</p>
+                        </div>
+
+                        <span class="section-tag">Mis tickets</span>
                     </div>
 
-                    <button class="tck-btn tck-btn-outline" onclick="cargarTodosTickets()">
-                        🔄 Actualizar
-                    </button>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Asunto</th>
+                                    <th>Categoría</th>
+                                    <th>Prioridad</th>
+                                    <th>Estado</th>
+                                    <th>Fecha registro</th>
+                                    <th>Detalle</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaMisTicketsBody">
+                                <tr>
+                                    <td colspan="7" class="empty-state">Cargando tus tickets...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: NUEVO TICKET -->
+            <section id="nuevo-ticket" class="page-section">
+                <div class="section-heading section-heading-spaced">
+                    <div>
+                        <p class="eyebrow">MESA DE AYUDA</p>
+                        <h2>Generar ticket de soporte TI</h2>
+                        <p>Completa los datos de la incidencia o solicitud para que el equipo de Sistemas te atienda.</p>
+                    </div>
                 </div>
 
-                <div class="tck-table-responsive">
-                    <table class="tck-table">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Asunto</th>
-                                <th>Solicitante</th>
-                                <th>Categoría</th>
-                                <th>Prioridad</th>
-                                <th>Estado</th>
-                                <th>Fecha Registro</th>
-                                <th>Gestión</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tablaGestionTiBody">
-                            <tr>
-                                <td colspan="8" style="text-align: center; padding: 2rem;">Cargando tickets...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+                <div class="content-card">
+                    <div class="card-heading">
+                        <div class="card-heading-icon">＋</div>
+                        <div>
+                            <h3>Nueva solicitud de soporte</h3>
+                            <p>Describe el problema con la mayor claridad posible.</p>
+                        </div>
+                    </div>
 
-    </main>
+                    <form id="formNuevoTicket" class="form-grid">
+                        <div class="form-group form-actions-full">
+                            <label for="ticketTitulo">Asunto o título del problema *</label>
+                            <input type="text" id="ticketTitulo" required maxlength="150"
+                                placeholder="Ej: Falla al imprimir reportes de almacén en impresora de red">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ticketCategoria">Categoría del problema *</label>
+                            <select id="ticketCategoria" required>
+                                <option value="HARDWARE">Hardware y Equipos (PC, Laptop, Impresora)</option>
+                                <option value="SOFTWARE">Software y Aplicaciones del Sistema</option>
+                                <option value="REDES_CONECTIVIDAD">Redes, WiFi y Conectividad</option>
+                                <option value="ACCESOS_SEGURIDAD">Accesos, Contraseñas y Permisos</option>
+                                <option value="CORREO_COMUNICACIONES">Correo y Comunicaciones</option>
+                                <option value="OTRO">Otro Requerimiento TI</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ticketPrioridad">Nivel de prioridad *</label>
+                            <select id="ticketPrioridad" required>
+                                <option value="BAJA">Baja (Requerimiento o consulta menor)</option>
+                                <option value="MEDIA" selected>Media (Inconveniente habitual sin parálisis total)</option>
+                                <option value="ALTA">Alta (Afecta el flujo operativo de trabajo)</option>
+                                <option value="URGENTE">Urgente (Bloqueo crítico / Parada de operaciones)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group form-actions-full">
+                            <label for="ticketDescripcion">Descripción detallada de la incidencia *</label>
+                            <textarea id="ticketDescripcion" rows="4" required maxlength="2000"
+                                placeholder="Describe qué ocurrió, mensaje de error (si hubo), equipo afectado y pasos previos..."></textarea>
+                        </div>
+
+                        <div class="form-actions form-actions-full">
+                            <button type="reset" class="button button-secondary">Limpiar</button>
+                            <button type="submit" class="button button-primary">
+                                <span>＋</span>
+                                Registrar ticket de soporte
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SECCIÓN: PANEL DE CONTROL TI -->
+            <section id="gestion-ti" class="page-section">
+                <div class="section-heading section-heading-spaced">
+                    <div>
+                        <p class="eyebrow">SOPORTE TÉCNICO</p>
+                        <h2>Panel de control TI</h2>
+                        <p>Bandeja integral de tickets para diagnóstico, atención técnica y resolución.</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-heading card-heading-between">
+                        <div>
+                            <h3>Todos los tickets registrados</h3>
+                            <p>Filtra por estado o busca por código, asunto o solicitante.</p>
+                        </div>
+
+                        <span class="section-tag">Control TI</span>
+                    </div>
+
+                    <div class="table-toolbar">
+                        <div class="search-box">
+                            <span>⌕</span>
+                            <input type="search" id="buscarTicketGestion"
+                                placeholder="Buscar por código, asunto o solicitante..."
+                                aria-label="Buscar ticket">
+                        </div>
+
+                        <div class="tck-toolbar-actions">
+                            <label class="filter-control" for="filtroEstadoGestion">
+                                Estado:
+                                <select id="filtroEstadoGestion">
+                                    <option value="">Todos los estados</option>
+                                    <option value="ABIERTO">Abiertos</option>
+                                    <option value="EN_PROCESO">En proceso</option>
+                                    <option value="RESUELTO">Resueltos</option>
+                                    <option value="CERRADO">Cerrados</option>
+                                    <option value="CANCELADO">Cancelados</option>
+                                </select>
+                            </label>
+
+                            <button type="button" class="button button-secondary" onclick="cargarTodosTickets()">
+                                🔄 Actualizar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Asunto</th>
+                                    <th>Solicitante</th>
+                                    <th>Categoría</th>
+                                    <th>Prioridad</th>
+                                    <th>Estado</th>
+                                    <th>Fecha registro</th>
+                                    <th>Gestión</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaGestionTiBody">
+                                <tr>
+                                    <td colspan="8" class="empty-state">Cargando tickets...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PIE DE PÁGINA -->
+            <footer class="page-footer">
+                <span><strong>SISTEMAS TI</strong> · Sistema de Gestión Empresarial</span>
+                <span>Mesa de ayuda y soporte informático</span>
+            </footer>
+
+        </main>
+    </div>
 
     <!-- MODAL DE DETALLE Y RESOLUCIÓN TÉCNICA -->
-    <div id="modalTicket" class="tck-modal-backdrop">
+    <div id="modalTicket" class="tck-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
         <div class="tck-modal">
             <div class="tck-modal-header">
                 <h3>Detalle del Ticket <span id="modalCodigo" class="badge-code"></span></h3>
-                <button id="btnCerrarModal" class="tck-modal-close">&times;</button>
+                <button type="button" id="btnCerrarModal" class="tck-modal-close" aria-label="Cerrar">&times;</button>
             </div>
 
             <div class="tck-modal-body">
-                <div style="margin-bottom: 1.25rem;">
-                    <h4 id="modalTitulo" style="margin: 0 0 0.5rem; font-size: 1.15rem; color: var(--tck-primary);"></h4>
-                    <p style="margin: 0; font-size: 0.88rem; color: var(--tck-text-muted);">
+                <div class="tck-modal-summary">
+                    <h4 id="modalTitulo"></h4>
+                    <p>
                         Solicitado por: <strong id="modalSolicitante"></strong> &bull;
                         Categoría: <span id="modalCategoria"></span> &bull;
                         Fecha: <span id="modalFecha"></span>
                     </p>
                 </div>
 
-                <div style="background: #f8fafc; border: 1px solid var(--tck-border); border-radius: var(--tck-radius-sm); padding: 1rem; margin-bottom: 1.5rem;">
-                    <label class="tck-label" style="display:block; margin-bottom: 0.4rem;">Descripción del Solicitante:</label>
-                    <p id="modalDescripcion" style="margin: 0; font-size: 0.92rem; white-space: pre-wrap; line-height: 1.5; color: #334155;"></p>
+                <div class="tck-modal-description">
+                    <label class="tck-label">Descripción del Solicitante:</label>
+                    <p id="modalDescripcion"></p>
                 </div>
 
                 <div id="modalSeccionAcciones" class="tck-form-grid">
@@ -295,8 +443,8 @@
             </div>
 
             <div class="tck-modal-footer">
-                <button type="button" id="btnCancelarModal" class="tck-btn tck-btn-outline">Cerrar</button>
-                <button type="button" id="btnGuardarAtencion" class="tck-btn tck-btn-success">💾 Guardar Cambios</button>
+                <button type="button" id="btnCancelarModal" class="button button-secondary">Cerrar</button>
+                <button type="button" id="btnGuardarAtencion" class="button button-primary">💾 Guardar Cambios</button>
             </div>
         </div>
     </div>

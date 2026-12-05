@@ -39,14 +39,24 @@
 
             <div class="form-group">
                 <label for="contrasena">Contraseña</label>
-                <input
-                    type="password"
-                    id="contrasena"
-                    name="contrasena"
-                    placeholder="••••••••"
-                    autocomplete="current-password"
-                    required
-                >
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="contrasena"
+                        name="contrasena"
+                        placeholder="••••••••"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        id="toggleContrasena"
+                        class="btn-toggle-password"
+                        aria-label="Mostrar contraseña"
+                        aria-pressed="false"
+                        title="Mostrar contraseña"
+                    >👁️</button>
+                </div>
             </div>
 
             <button type="submit" class="btn-login">
@@ -62,6 +72,8 @@
             <ul>
                 <li><strong>Admin:</strong> <code>admin@empresa.pe</code> / <code>Admin123!</code></li>
                 <li><strong>Técnico TI:</strong> <code>tecnico@empresa.pe</code> / <code>Tecnico123!</code></li>
+                <li><strong>RRHH:</strong> <code>rrhh@empresa.pe</code> / <code>RRHH123!</code></li>
+                <li><strong>Finanzas:</strong> <code>finanzas@empresa.pe</code> / <code>Finanzas123!</code></li>
             </ul>
         </div>
 

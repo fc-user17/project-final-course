@@ -133,7 +133,7 @@ public class AsistenciaController {
     // =========================================
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RRHH')")
     public ResponseEntity<List<Marcacion>> listar() {
 
         List<Marcacion> marcaciones =
@@ -147,7 +147,7 @@ public class AsistenciaController {
     // =========================================
 
     @GetMapping("/trabajador/{trabajadorId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RRHH')")
     public ResponseEntity<?> listarPorTrabajador(
             @PathVariable Long trabajadorId) {
 
