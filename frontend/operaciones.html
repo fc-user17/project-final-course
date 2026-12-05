@@ -128,6 +128,10 @@
             <button class="tab-btn" data-tab="tab-tipos" role="tab" aria-selected="false">
                  Tipos de Mantenimiento
             </button>
+
+            <button class="tab-btn" data-tab="tab-historial" role="tab" aria-selected="false">
+                 Historial por Equipo
+            </button>
         </div>
 
         <!-- PESTAÑA 1: ÓRDENES DE TRABAJO -->
@@ -178,6 +182,32 @@
                                 <option value="ALTA">ALTA</option>
                                 <option value="URGENTE">URGENTE</option>
                             </select>
+                        </div>
+
+                        <div class="form-campo">
+                            <label for="otTecnico">Técnico asignado</label>
+                            <select id="otTecnico" name="tecnicoId">
+                                <option value="">Sin técnico asignado (opcional)</option>
+                            </select>
+                            <span class="form-ayuda">Se valida que no tenga otra orden "EN PROCESO" en la misma fecha.</span>
+                        </div>
+
+                        <div class="form-campo">
+                            <span id="otEquiposRecursosLabel">Equipos (recursos)</span>
+                            <details class="selector-recursos" id="otSelectorEquipos">
+                                <summary id="otResumenEquipos">Seleccionar equipos</summary>
+                                <div id="otOpcionesEquipos" class="opciones-recursos" role="group" aria-labelledby="otEquiposRecursosLabel">Cargando catálogo...</div>
+                            </details>
+                            <span class="form-ayuda">Opcional. Puedes marcar varios.</span>
+                        </div>
+
+                        <div class="form-campo">
+                            <span id="otHerramientasRecursosLabel">Herramientas (recursos)</span>
+                            <details class="selector-recursos" id="otSelectorHerramientas">
+                                <summary id="otResumenHerramientas">Seleccionar herramientas</summary>
+                                <div id="otOpcionesHerramientas" class="opciones-recursos" role="group" aria-labelledby="otHerramientasRecursosLabel">Cargando catálogo...</div>
+                            </details>
+                            <span class="form-ayuda">Opcional. Puedes marcar varias.</span>
                         </div>
 
                         <div class="form-campo col-span-2">
@@ -399,6 +429,57 @@
                                 Cargando tipos de mantenimiento...
                             </td>
                         </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- PESTAÑA 4: HISTORIAL POR EQUIPO -->
+        <section id="tab-historial" class="seccion-panel" role="tabpanel">
+
+            <div class="seccion-header">
+                <h2> Historial de Mantenimiento por Equipo</h2>
+            </div>
+
+            <div class="barra-herramientas">
+                <div class="filtros-grupo">
+                    <label for="histEquipo">Equipo:</label>
+                    <select id="histEquipo" class="select-filtro">
+                        <option value="">Selecciona un equipo...</option>
+                    </select>
+                </div>
+
+                <div class="filtros-grupo">
+                    <button class="btn btn-outline btn-sm" id="btnRefrescarHistorial"> Actualizar</button>
+                </div>
+            </div>
+
+            <div class="historial-resumen" id="histResumen" hidden>
+                <div class="historial-dato"><span>Equipo</span><strong id="histNombre">-</strong><small id="histDetalle"></small></div>
+                <div class="historial-dato"><span>Órdenes totales</span><strong id="histTotal">0</strong></div>
+                <div class="historial-dato"><span>Finalizadas</span><strong id="histFinalizadas">0</strong></div>
+                <div class="historial-dato"><span>Último mantenimiento</span><strong id="histUltimo">-</strong></div>
+                <div class="historial-dato"><span>Próximo programado</span><strong id="histProximo">-</strong></div>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table class="tabla-moderna">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Participación</th>
+                            <th>Tipo Mantenimiento</th>
+                            <th>Fecha Prog.</th>
+                            <th>Prioridad</th>
+                            <th>Estado</th>
+                            <th>Técnico</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="listaHistorialEquipo">
+                        <tr><td colspan="8" class="tabla-vacia">Selecciona un equipo para ver su historial.</td></tr>
                     </tbody>
                 </table>
             </div>
